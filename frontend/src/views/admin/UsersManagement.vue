@@ -74,7 +74,7 @@ onMounted(fetchUsers);
           <td>{{ user.name }}</td>
           <td>{{ user.email }}</td>
           <td>
-            <span :class="['role-badge', user.role === 'STAFF' ? 'staff' : 'customer']">
+            <span :class="['role-badge', user.role === 'ADMIN' ? 'admin' : (user.role === 'STAFF' ? 'staff' : 'customer')]">
               {{ user.role }}
             </span>
           </td>
@@ -106,8 +106,9 @@ onMounted(fetchUsers);
           <div class="form-group">
             <label>Phân quyền</label>
             <select v-model="newUser.role">
-              <option value="CUSTOMER">Khách hàng (CUSTOMER)</option>
-              <option value="STAFF">Nhân viên (STAFF)</option>
+              <option value="CUSTOMER">👤 Khách hàng (CUSTOMER)</option>
+              <option value="STAFF">🛠️ Nhân viên (STAFF)</option>
+              <option value="ADMIN">👑 Quản trị viên (ADMIN)</option>
             </select>
           </div>
           <div class="modal-actions">
@@ -174,6 +175,11 @@ onMounted(fetchUsers);
   border-radius: 4px;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.role-badge.admin {
+  background: rgba(168, 85, 247, 0.1);
+  color: #a855f7;
 }
 
 .role-badge.staff {

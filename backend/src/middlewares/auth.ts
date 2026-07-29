@@ -30,8 +30,16 @@ export const authenticate = (req: AuthRequest, res: Response, next: NextFunction
 };
 
 export const authorizeStaff = (req: AuthRequest, res: Response, next: NextFunction): void => {
-  if (req.user?.role !== "STAFF") {
-    res.status(403).json({ error: "Quyền truy cập bị từ chối. Chỉ STAFF mới có quyền này" });
+  if (req.user?.role !== "STAFF" && req.user?.role !== "ADMIN") {
+    res.status(403).json({ error: "Quyền truy cập bị từ chối. Chỉ STAFF hoặc ADMIN mới có quyền này" });
+    return;
+  }
+  next();
+};
+
+export const authorizeAdmin = (req: AuthRequest, res: Response, next: NextFunction): void => {
+  if (req.user?.role !== "ADMIN") {
+    res.status(403).json({ error: "Quyền truy cập bị từ chối. Cần quyền ADMIN tối cao" });
     return;
   }
   next();

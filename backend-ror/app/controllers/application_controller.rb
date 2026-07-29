@@ -21,7 +21,13 @@ class ApplicationController < ActionController::API
 
   def authorize_staff!
     unless current_user&.staff?
-      render json: { error: "Quyền truy cập bị từ chối. Chỉ STAFF mới có quyền này" }, status: :forbidden
+      render json: { error: "Quyền truy cập bị từ chối. Chỉ STAFF hoặc ADMIN mới có quyền này" }, status: :forbidden
+    end
+  end
+
+  def authorize_admin!
+    unless current_user&.admin?
+      render json: { error: "Quyền truy cập bị từ chối. Cần quyền ADMIN tối cao" }, status: :forbidden
     end
   end
 

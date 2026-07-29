@@ -15,14 +15,14 @@ if (!authStore.isStaff) {
   <div class="admin-dashboard">
     <aside class="admin-sidebar">
       <div class="sidebar-header">
-        <h3>Quản Trị Hệ Thống</h3>
+        <h3>{{ authStore.isAdmin ? 'Quản Trị Hệ Thống' : 'Xử Lý Đơn Hàng' }}</h3>
       </div>
       <nav class="sidebar-nav">
-        <router-link to="/admin/users" :class="{ active: route.path.includes('/admin/users') }">
+        <router-link v-if="authStore.isAdmin" to="/admin/users" :class="{ active: route.path.includes('/admin/users') }">
           👥 Quản lý Nhân viên
         </router-link>
         <router-link to="/admin/orders" :class="{ active: route.path.includes('/admin/orders') }">
-          📦 Quản lý Đơn hàng
+          📦 Danh sách Đơn hàng
         </router-link>
       </nav>
     </aside>

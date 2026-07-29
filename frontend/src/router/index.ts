@@ -24,10 +24,13 @@ const router = createRouter({
     {
       path: "/admin",
       component: () => import("../views/admin/AdminDashboard.vue"),
-      meta: { requiresAuth: true, requiresStaff: true },
+      meta: { requiresAuth: true, requiresStaffOrAdmin: true },
       children: [
-        { path: "", redirect: "/admin/users" },
-        { path: "users", name: "admin-users", component: () => import("../views/admin/UsersManagement.vue") },
+        { path: "", redirect: () => {
+            const authStore = useAuthStore();
+            return authStore.isAdmin ? "/admin/users" : "/admin/orders";
+        }},
+        { path: "users", name: "admin-users", component: () => import("../views/admin/UsersManagement.vue"), meta: { requiresAdmin: true } },
         { path: "orders", name: "admin-orders", component: () => import("../views/admin/OrdersManagement.vue") }
       ]
     }
@@ -39,7 +42,9 @@ router.beforeEach((to, _from, next) => {
   const authStore = useAuthStore();
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next("/login");
-  } else if (to.meta.requiresStaff && !authStore.isStaff) {
+  } else if (to.meta.requiresAdmin && !authStore.isAdmin) {
+    next("/");
+  } else if (to.meta.requiresStaffOrAdmin && !authStore.isStaff && !authStore.isAdmin) {
     next("/");
   } else if (to.path === "/login" && authStore.isAuthenticated) {
     next("/orders");

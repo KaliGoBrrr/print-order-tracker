@@ -6,7 +6,7 @@ export interface User {
   id: number;
   email: string;
   name: string;
-  role: "CUSTOMER" | "STAFF";
+  role: "CUSTOMER" | "STAFF" | "ADMIN";
 }
 
 export const useAuthStore = defineStore("auth", () => {
@@ -15,6 +15,7 @@ export const useAuthStore = defineStore("auth", () => {
 
   const isAuthenticated = computed(() => !!token.value);
   const isStaff = computed(() => user.value?.role === "STAFF");
+  const isAdmin = computed(() => user.value?.role === "ADMIN");
 
   const setAuthData = (newToken: string, newUser: User) => {
     token.value = newToken;
@@ -40,5 +41,5 @@ export const useAuthStore = defineStore("auth", () => {
     setAuthData(response.data.token, response.data.user);
   };
 
-  return { token, user, isAuthenticated, isStaff, login, register, logout };
+  return { token, user, isAuthenticated, isStaff, isAdmin, login, register, logout };
 });

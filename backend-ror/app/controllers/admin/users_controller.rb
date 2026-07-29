@@ -1,7 +1,7 @@
 module Admin
   class UsersController < ApplicationController
     before_action :authenticate_user!
-    before_action :authorize_staff!
+    before_action :authorize_admin!
     before_action :set_user, only: [:update, :destroy]
 
     def index

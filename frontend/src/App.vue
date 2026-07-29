@@ -20,10 +20,12 @@ const handleLogout = () => {
       <div class="nav-user">
         <span class="user-info">
           Xin chào, <strong>{{ authStore.user?.name }}</strong>
-          <span :class="['role-tag', authStore.isStaff ? 'tag-staff' : 'tag-customer']">
-            {{ authStore.isStaff ? "🛠️ STAFF" : "👤 CUSTOMER" }}
+          <span :class="['role-tag', authStore.isAdmin ? 'tag-admin' : (authStore.isStaff ? 'tag-staff' : 'tag-customer')]">
+            {{ authStore.isAdmin ? "👑 ADMIN" : (authStore.isStaff ? "🛠️ STAFF" : "👤 CUSTOMER") }}
           </span>
-          <router-link v-if="authStore.isStaff" to="/admin" class="btn-admin">💻 Admin Panel</router-link>
+          <router-link v-if="authStore.isAdmin || authStore.isStaff" to="/admin" class="btn-admin">
+            {{ authStore.isAdmin ? "💻 Admin Panel" : "🛠️ Staff Panel" }}
+          </router-link>
         </span>
         <button @click="handleLogout" class="btn-logout">Đăng Xuất</button>
       </div>
