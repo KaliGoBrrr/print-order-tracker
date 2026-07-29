@@ -1,7 +1,7 @@
 class AuthController < ApplicationController
   def register
     user = User.new(user_params)
-    user.role = params[:role] == "STAFF" ? "STAFF" : "CUSTOMER"
+    user.role = "CUSTOMER" # Ép quyền mặc định cho đăng ký public
 
     if user.save
       token = generate_token(user)

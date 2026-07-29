@@ -21,7 +21,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const userRole = role === "STAFF" ? "STAFF" : "CUSTOMER";
+    const userRole = "CUSTOMER"; // Ép quyền mặc định cho đăng ký public
 
     const newUser = await prisma.user.create({
       data: {
