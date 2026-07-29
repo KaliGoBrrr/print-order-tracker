@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createOrder, getOrders, updateOrderStatus } from "../controllers/orderController";
+import { createOrder, getOrders, updateOrderStatus, deleteOrder } from "../controllers/orderController";
 import { authenticate, authorizeStaff } from "../middlewares/auth";
 
 const router = Router();
@@ -10,5 +10,6 @@ router.use(authenticate as any);
 router.post("/", createOrder as any);
 router.get("/", getOrders as any);
 router.patch("/:id/status", authorizeStaff as any, updateOrderStatus as any);
+router.delete("/:id", deleteOrder as any);
 
 export default router;

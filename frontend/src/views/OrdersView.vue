@@ -108,6 +108,16 @@ const handleStatusChange = async (orderId: number, newStatus: string) => {
   }
 };
 
+const deleteOrder = async (orderId: number) => {
+  if (!confirm("Bạn có chắc chắn muốn hủy/xóa đơn hàng này?")) return;
+  try {
+    await api.delete(`/orders/${orderId}`);
+    await fetchOrders();
+  } catch (error: any) {
+    alert(error.response?.data?.error || "Lỗi khi xóa đơn hàng");
+  }
+};
+
 const getStatusBadge = (status: string) => {
   switch (status) {
     case "PENDING": return { text: "🕒 Chờ xử lý", class: "badge-pending" };
@@ -152,7 +162,7 @@ onMounted(() => {
             <th v-if="authStore.isStaff">Khách đặt</th>
             <th>Ngày đặt</th>
             <th>Trạng thái</th>
-            <th v-if="authStore.isStaff">Thao tác xưởng</th>
+            <th>Thao tác</th>
           </tr>
         </thead>
         <tbody>
@@ -174,16 +184,26 @@ onMounted(() => {
                 {{ getStatusBadge(order.status).text }}
               </span>
             </td>
-            <td v-if="authStore.isStaff">
-              <select 
-                :value="order.status" 
-                @change="(e) => handleStatusChange(order.id, (e.target as HTMLSelectElement).value)"
-                class="status-select"
-              >
-                <option value="PENDING">🕒 Chờ xử lý</option>
-                <option value="PRINTING">🖨️ Đang in ấn</option>
-                <option value="DONE">✅ Hoàn thành</option>
-              </select>
+            <td>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <select 
+                  v-if="authStore.isStaff"
+                  :value="order.status" 
+                  @change="(e) => handleStatusChange(order.id, (e.target as HTMLSelectElement).value)"
+                  class="status-select"
+                >
+                  <option value="PENDING">🕒 Chờ xử lý</option>
+                  <option value="PRINTING">🖨️ Đang in ấn</option>
+                  <option value="DONE">✅ Hoàn thành</option>
+                </select>
+                <button 
+                  v-if="authStore.isStaff || order.status === 'PENDING'" 
+                  @click="deleteOrder(order.id)" 
+                  class="btn-delete-order"
+                >
+                  {{ authStore.isStaff ? "Xóa" : "Hủy Đơn" }}
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>

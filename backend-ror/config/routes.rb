@@ -7,7 +7,7 @@ Rails.application.routes.draw do
     post "auth/register", to: "auth#register"
     post "auth/login", to: "auth#login"
 
-    resources :orders, only: [:index, :create] do
+    resources :orders, only: [:index, :create, :destroy] do
       member do
         patch :status, to: "orders#update_status"
       end

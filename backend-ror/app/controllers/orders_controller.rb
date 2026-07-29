@@ -38,6 +38,29 @@ class OrdersController < ApplicationController
     end
   end
 
+  def destroy
+    order = Order.find_by(id: params[:id])
+
+    unless order
+      render json: { error: "Không tìm thấy đơn hàng" }, status: :not_found
+      return
+    end
+
+    if current_user.role == "CUSTOMER"
+      if order.user_id != current_user.id
+        render json: { error: "Không có quyền xóa đơn hàng này" }, status: :forbidden
+        return
+      end
+      if order.status != "PENDING"
+        render json: { error: "Chỉ có thể hủy đơn hàng đang chờ xử lý" }, status: :bad_request
+        return
+      end
+    end
+
+    order.destroy
+    render json: { message: "Xóa đơn hàng thành công" }, status: :ok
+  end
+
   private
 
   def order_params

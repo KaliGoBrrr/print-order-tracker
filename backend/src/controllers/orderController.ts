@@ -68,6 +68,36 @@ export const updateOrderStatus = async (req: AuthRequest, res: Response): Promis
 
     res.json({ message: "Cập nhật trạng thái thành công", order: updatedOrder });
   } catch (error) {
-    res.status(500).json({ error: "Lỗi server khi cập nhật đơn hàng (có thể ID không tồn tại)" });
+    res.status(500).json({ error: "Lỗi server khi cập nhật đơn hàng" });
+  }
+};
+
+export const deleteOrder = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const orderId = Number(req.params.id);
+    const userId = req.user?.id;
+    const role = req.user?.role;
+
+    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    if (!order) {
+      res.status(404).json({ error: "Không tìm thấy đơn hàng" });
+      return;
+    }
+
+    if (role === "CUSTOMER") {
+      if (order.userId !== userId) {
+        res.status(403).json({ error: "Không có quyền xóa đơn hàng này" });
+        return;
+      }
+      if (order.status !== "PENDING") {
+        res.status(400).json({ error: "Chỉ có thể hủy đơn hàng đang chờ xử lý" });
+        return;
+      }
+    }
+
+    await prisma.order.delete({ where: { id: orderId } });
+    res.json({ message: "Xóa đơn hàng thành công" });
+  } catch (error) {
+    res.status(500).json({ error: "Lỗi server khi xóa đơn hàng" });
   }
 };

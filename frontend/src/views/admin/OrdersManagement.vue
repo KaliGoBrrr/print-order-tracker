@@ -25,6 +25,16 @@ const updateStatus = async (id: number, newStatus: string) => {
   }
 };
 
+const deleteOrder = async (id: number) => {
+  if (!confirm("Bạn có chắc chắn muốn xóa vĩnh viễn đơn hàng này?")) return;
+  try {
+    await api.delete(`/orders/${id}`);
+    await fetchOrders();
+  } catch (error: any) {
+    alert(error.response?.data?.error || "Lỗi xóa đơn hàng");
+  }
+};
+
 onMounted(fetchOrders);
 </script>
 
@@ -59,7 +69,9 @@ onMounted(fetchOrders);
           </td>
           <td>
             <div class="product-info">
-              <img v-if="order.imageUrl" :src="order.imageUrl" class="thumbnail" />
+              <a v-if="order.imageUrl || order.image_url" :href="order.imageUrl || order.image_url" target="_blank" title="Xem thiết kế">
+                <img :src="order.imageUrl || order.image_url" class="thumbnail" />
+              </a>
               <span>{{ order.title }}</span>
             </div>
           </td>
@@ -85,6 +97,12 @@ onMounted(fetchOrders);
                 class="btn-action completed"
               >
                 Hoàn thành
+              </button>
+              <button 
+                @click="deleteOrder(order.id)" 
+                class="btn-action delete"
+              >
+                Xóa
               </button>
             </div>
           </td>
@@ -181,5 +199,10 @@ onMounted(fetchOrders);
 .btn-action.completed {
   background: rgba(16, 185, 129, 0.2);
   color: #10b981;
+}
+
+.btn-action.delete {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
 }
 </style>
