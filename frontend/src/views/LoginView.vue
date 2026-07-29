@@ -63,13 +63,6 @@ const handleSubmit = async () => {
           <input v-model="password" type="password" placeholder="••••••••" required />
         </div>
 
-        <div v-if="!isLoginMode" class="form-group">
-          <label>Vai trò hệ thống</label>
-          <select v-model="role">
-            <option value="CUSTOMER">👤 Khách hàng (Đặt in sản phẩm)</option>
-            <option value="STAFF">🛠️ Staff / Quản lý xưởng (Xử lý đơn)</option>
-          </select>
-        </div>
 
         <button type="submit" class="btn-primary" :disabled="isLoading">
           {{ isLoading ? "Đang xử lý..." : isLoginMode ? "Đăng Nhập Ngay" : "Tạo Tài Khoản" }}
