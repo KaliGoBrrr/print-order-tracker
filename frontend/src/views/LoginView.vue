@@ -23,7 +23,11 @@ const handleSubmit = async () => {
     } else {
       await authStore.register(email.value, password.value, name.value, role.value);
     }
-    router.push("/orders");
+    if (authStore.isAdmin || authStore.isStaff) {
+      router.push("/admin");
+    } else {
+      router.push("/orders");
+    }
   } catch (error: any) {
     errorMessage.value = error.response?.data?.error || "Có lỗi xảy ra, vui lòng thử lại!";
   } finally {

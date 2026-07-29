@@ -47,7 +47,11 @@ router.beforeEach((to, _from, next) => {
   } else if (to.meta.requiresStaffOrAdmin && !authStore.isStaff && !authStore.isAdmin) {
     next("/");
   } else if (to.path === "/login" && authStore.isAuthenticated) {
-    next("/orders");
+    if (authStore.isAdmin || authStore.isStaff) {
+      next("/admin");
+    } else {
+      next("/orders");
+    }
   } else {
     next();
   }
