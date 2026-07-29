@@ -23,7 +23,7 @@ const handleSubmit = async () => {
     } else {
       await authStore.register(email.value, password.value, name.value, role.value);
     }
-    if (authStore.isAdmin || authStore.isStaff) {
+    if (authStore.isAdmin) {
       router.push("/admin");
     } else {
       router.push("/orders");

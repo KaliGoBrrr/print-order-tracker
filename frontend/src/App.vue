@@ -23,8 +23,8 @@ const handleLogout = () => {
           <span :class="['role-tag', authStore.isAdmin ? 'tag-admin' : (authStore.isStaff ? 'tag-staff' : 'tag-customer')]">
             {{ authStore.isAdmin ? "👑 ADMIN" : (authStore.isStaff ? "🛠️ STAFF" : "👤 CUSTOMER") }}
           </span>
-          <router-link v-if="authStore.isAdmin || authStore.isStaff" to="/admin" class="btn-admin">
-            {{ authStore.isAdmin ? "💻 Admin Panel" : "🛠️ Staff Panel" }}
+          <router-link v-if="authStore.isAdmin" to="/admin" class="btn-admin">
+            💻 Admin Panel
           </router-link>
         </span>
         <button @click="handleLogout" class="btn-logout">Đăng Xuất</button>

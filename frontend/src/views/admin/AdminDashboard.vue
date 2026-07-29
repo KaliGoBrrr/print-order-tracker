@@ -6,7 +6,7 @@ const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 
-if (!authStore.isStaff && !authStore.isAdmin) {
+if (!authStore.isAdmin) {
   router.push("/");
 }
 </script>
