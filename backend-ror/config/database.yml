@@ -16,6 +16,4 @@ test:
 
 production:
   <<: *default
-  database: print_tracker_ror_prod
-  username: print_tracker_ror
-  password: <%= ENV["PRINT_TRACKER_ROR_DATABASE_PASSWORD"] %>
+  url: <%= ENV["DATABASE_URL"] %>
