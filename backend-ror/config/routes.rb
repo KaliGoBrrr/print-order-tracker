@@ -12,5 +12,10 @@ Rails.application.routes.draw do
         patch :status, to: "orders#update_status"
       end
     end
+
+    namespace :admin do
+      resources :users, only: [:index, :create, :update, :destroy]
+      resources :orders, only: [:index, :update]
+    end
   end
 end
