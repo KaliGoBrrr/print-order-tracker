@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  email     String?  @unique(map: "index_users_on_email") @db.VarChar
+  name      String?  @db.VarChar
+  password  String?  @map("password_digest") @db.VarChar
+  role      String?  @db.VarChar
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+  orders    Order[]
+
+  @@map("users")
+}
+
+model Order {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  imageUrl  String?  @map("image_url") @db.VarChar
+  quantity  Int?
+  status    String?  @default("PENDING") @db.VarChar
+  title     String?  @db.VarChar
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_rails_f868b47f6a")
+
+  @@index([userId], map: "index_orders_on_user_id")
+  @@map("orders")
+}
+
+model ar_internal_metadata {
+  key        String   @id @db.VarChar
+  value      String?  @db.VarChar
+  created_at DateTime @db.Timestamp(6)
+  updated_at DateTime @db.Timestamp(6)
+}
+
+model schema_migrations {
+  version String @id @db.VarChar
+}

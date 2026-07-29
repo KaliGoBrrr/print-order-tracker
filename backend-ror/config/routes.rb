@@ -1,0 +1,16 @@
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  scope :api do
+    get "health", to: ->(env) { [200, { "Content-Type" => "application/json" }, [{ status: "OK", message: "Backend Ruby on Rails Print Tracker đang chạy!" }.to_json]] }
+
+    post "auth/register", to: "auth#register"
+    post "auth/login", to: "auth#login"
+
+    resources :orders, only: [:index, :create] do
+      member do
+        patch :status, to: "orders#update_status"
+      end
+    end
+  end
+end

@@ -1,0 +1,46 @@
+class OrdersController < ApplicationController
+  before_action :authenticate_user!
+  before_action :authorize_staff!, only: [:update_status]
+
+  def index
+    if current_user.staff?
+      orders = Order.includes(:user).order(created_at: :desc)
+      render json: orders
+    else
+      orders = current_user.orders.order(created_at: :desc)
+      render json: orders
+    end
+  end
+
+  def create
+    order = current_user.orders.build(order_params)
+
+    if order.save
+      render json: { message: "Tạo đơn đặt in thành công", order: order }, status: :created
+    else
+      render json: { error: order.errors.full_messages.first || "Lỗi tạo đơn hàng" }, status: :bad_request
+    end
+  end
+
+  def update_status
+    order = Order.find_by(id: params[:id])
+
+    unless order
+      render json: { error: "Không tìm thấy đơn hàng với ID này" }, status: :not_found
+      return
+    end
+
+    if %w[PENDING PRINTING DONE].include?(params[:status])
+      order.update(status: params[:status])
+      render json: { message: "Cập nhật trạng thái thành công", order: order }, status: :ok
+    else
+      render json: { error: "Trạng thái không hợp lệ (Chỉ nhận PENDING, PRINTING, DONE)" }, status: :bad_request
+    end
+  end
+
+  private
+
+  def order_params
+    params.permit(:title, :quantity, :image_url)
+  end
+end

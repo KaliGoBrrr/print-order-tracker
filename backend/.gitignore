@@ -1,0 +1,25 @@
+# ====================================================================
+# CHẾ ĐỘ WHITELIST: CHẶN TẤT CẢ, CHỈ MỞ KHÓA CODE CẦN THIẾT
+# ====================================================================
+# 1. Chặn toàn bộ mọi thứ
+/*
+
+# 2. Mở khóa cho Cốt lõi của Node.js Backend
+!/src/
+!/prisma/
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/prisma.config.ts
+!/.gitignore
+
+# ====================================================================
+# 3. TRONG CÁC THƯ MỤC MỞ KHÓA, TIẾP TỤC CHẶN RÁC
+# ====================================================================
+# Chặn code tự động sinh của Prisma
+/generated/
+/prisma/generated/
+
+# Chặn database cục bộ
+*.db
+*.db-journal

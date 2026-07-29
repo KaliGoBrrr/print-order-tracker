@@ -1,0 +1,22 @@
+# ====================================================================
+# CHẾ ĐỘ WHITELIST: CHẶN TẤT CẢ, CHỈ MỞ KHÓA CODE CẦN THIẾT
+# ====================================================================
+# 1. Chặn toàn bộ mọi thứ
+/*
+
+# 2. Mở khóa cho Cốt lõi của Vue 3 Frontend
+!/public/
+!/src/
+!/index.html
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/tsconfig.app.json
+!/tsconfig.node.json
+!/vite.config.ts
+!/.gitignore
+
+# ====================================================================
+# VỚI FRONTEND NHƯ VẬY LÀ ĐÃ SIÊU SẠCH, KHÔNG CẦN CHẶN GÌ THÊM
+# (Đã loại bỏ tự động node_modules, dist, .vscode, .env, v.v...)
+# ====================================================================

@@ -1,0 +1,42 @@
+# ====================================================================
+# CHẾ ĐỘ WHITELIST: CHẶN TẤT CẢ, CHỈ MỞ KHÓA CODE CẦN THIẾT
+# ====================================================================
+# 1. Chặn toàn bộ mọi thứ
+/*
+
+# 2. Mở khóa cho Cốt lõi của Ruby on Rails
+!/app/
+!/bin/
+!/config/
+!/db/
+!/lib/
+!/public/
+!/storage/
+!/Gemfile
+!/Gemfile.lock
+!/Rakefile
+!/config.ru
+!/.ruby-version
+!/.gitignore
+
+# ====================================================================
+# 3. TRONG CÁC THƯ MỤC MỞ KHÓA, TIẾP TỤC CHẶN RÁC VÀ BẢO MẬT
+# ====================================================================
+# Chặn chìa khóa bảo mật
+/config/master.key
+/config/credentials/*.key
+
+# Chặn SQLite (Vì lên Render sẽ dùng PostgreSQL)
+*.sqlite3
+*.sqlite3-journal
+
+# Chặn các file sinh ra lúc chạy (Log, Tmp)
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+
+# Chặn thư viện tải về tại máy
+/vendor/bundle/

@@ -1,0 +1,21 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: postgres
+  password: <%= ENV.fetch("DATABASE_PASSWORD") { "2508" } %>
+  host: localhost
+
+development:
+  <<: *default
+  database: print_tracker_db
+
+test:
+  <<: *default
+  database: print_tracker_ror_test
+
+production:
+  <<: *default
+  database: print_tracker_ror_prod
+  username: print_tracker_ror
+  password: <%= ENV["PRINT_TRACKER_ROR_DATABASE_PASSWORD"] %>
