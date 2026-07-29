@@ -8,11 +8,11 @@ default: &default
 
 development:
   <<: *default
-  database: print_tracker_db
+  url: <%= ENV["DATABASE_URL"] %>
 
 test:
   <<: *default
-  database: print_tracker_ror_test
+  url: <%= ENV["DATABASE_URL"] %>
 
 production:
   <<: *default
