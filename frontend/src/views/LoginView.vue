@@ -40,7 +40,7 @@ const handleSubmit = async () => {
   <div class="auth-container">
     <div class="auth-card">
       <div class="brand-header">
-        <h1>🚀 Smart Print Tracker</h1>
+        <h1>🚀 Print Tracker</h1>
         <p>Hệ thống quản lý đơn đặt in ấn thế hệ mới</p>
       </div>
 
