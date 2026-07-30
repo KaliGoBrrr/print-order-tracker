@@ -217,7 +217,7 @@ onMounted(() => {
         <form @submit.prevent="handleCreateOrder">
           <div class="form-group">
             <label>Tên sản phẩm cần in (Áo thun, Bảng hiệu, Namecard...)</label>
-            <input v-model="newTitle" type="text" placeholder="Ví dụ: 100 Áo thun sự kiện RAKSUL" required />
+            <input v-model="newTitle" type="text" placeholder="Ví dụ: 100 Áo thun sự kiện công ty" required />
           </div>
           <div class="form-group">
             <label>Bản thiết kế (Hình ảnh mẫu in)</label>

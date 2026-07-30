@@ -40,7 +40,7 @@ const handleSubmit = async () => {
   <div class="auth-container">
     <div class="auth-card">
       <div class="brand-header">
-        <h1>🚀 RAKSUL Print Tracker</h1>
+        <h1>🚀 Smart Print Tracker</h1>
         <p>Hệ thống quản lý đơn đặt in ấn thế hệ mới</p>
       </div>
 
@@ -59,7 +59,7 @@ const handleSubmit = async () => {
 
         <div class="form-group">
           <label>Email</label>
-          <input v-model="email" type="email" placeholder="example@raksul.com" required />
+          <input v-model="email" type="email" placeholder="example@gmail.com" required />
         </div>
 
         <div class="form-group">

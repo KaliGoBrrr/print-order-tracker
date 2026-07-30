@@ -15,7 +15,7 @@ const handleLogout = () => {
   <div class="app-layout">
     <nav v-if="authStore.isAuthenticated" class="navbar">
       <div class="nav-brand">
-        🚀 <span>RAKSUL</span> Print Tracker
+        🚀 <span>Smart</span> Print Tracker
       </div>
       <div class="nav-user">
         <span class="user-info">
