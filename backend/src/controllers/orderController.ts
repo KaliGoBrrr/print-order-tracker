@@ -32,7 +32,7 @@ export const getOrders = async (req: AuthRequest, res: Response): Promise<void> 
     const userId = req.user?.id;
     const role = req.user?.role;
 
-    if (role === "STAFF") {
+    if (role === "STAFF" || role === "ADMIN") {
       const allOrders = await prisma.order.findMany({
         include: { user: { select: { id: true, name: true, email: true } } },
         orderBy: { createdAt: "desc" },
@@ -56,8 +56,8 @@ export const updateOrderStatus = async (req: AuthRequest, res: Response): Promis
     const orderId = Number(req.params.id);
     const { status } = req.body;
 
-    if (!["PENDING", "PRINTING", "DONE"].includes(status)) {
-      res.status(400).json({ error: "Trạng thái không hợp lệ (Chỉ nhận PENDING, PRINTING, DONE)" });
+    if (!["PENDING", "PRINTING", "COMPLETED", "DONE"].includes(status)) {
+      res.status(400).json({ error: "Trạng thái không hợp lệ (Chỉ nhận PENDING, PRINTING, COMPLETED)" });
       return;
     }
 

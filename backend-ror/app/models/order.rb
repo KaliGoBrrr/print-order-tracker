@@ -3,7 +3,7 @@ class Order < ApplicationRecord
 
   validates :title, presence: true
   validates :quantity, presence: true, numericality: { greater_than: 0 }
-  validates :status, inclusion: { in: %w[PENDING PRINTING DONE], message: "%{value} không phải trạng thái hợp lệ" }
+  validates :status, inclusion: { in: %w[PENDING PRINTING COMPLETED DONE], message: "%{value} không phải trạng thái hợp lệ" }
 
   after_initialize :set_default_status, if: :new_record?
 

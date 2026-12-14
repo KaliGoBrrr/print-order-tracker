@@ -30,11 +30,11 @@ class OrdersController < ApplicationController
       return
     end
 
-    if %w[PENDING PRINTING DONE].include?(params[:status])
+    if %w[PENDING PRINTING COMPLETED DONE].include?(params[:status])
       order.update(status: params[:status])
       render json: { message: "Cập nhật trạng thái thành công", order: order }, status: :ok
     else
-      render json: { error: "Trạng thái không hợp lệ (Chỉ nhận PENDING, PRINTING, DONE)" }, status: :bad_request
+      render json: { error: "Trạng thái không hợp lệ (Chỉ nhận PENDING, PRINTING, COMPLETED)" }, status: :bad_request
     end
   end
 

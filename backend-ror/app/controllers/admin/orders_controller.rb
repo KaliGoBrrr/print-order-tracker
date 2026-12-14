@@ -16,7 +16,7 @@ module Admin
 
     def update
       order = Order.find(params[:id])
-      valid_statuses = ["PENDING", "PRINTING", "COMPLETED"]
+      valid_statuses = ["PENDING", "PRINTING", "COMPLETED", "DONE"]
       
       if valid_statuses.include?(params[:status])
         if order.update(status: params[:status])

@@ -1,17 +1,26 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import api from '../../services/api';
+import { useAuthStore } from '../../stores/authStore';
+import { formatDate, PROTECTED_DEMO_EMAILS, type User, type UserRole } from '../../types';
 
-const users = ref<any[]>([]);
+const authStore = useAuthStore();
+const users = ref<User[]>([]);
 const loading = ref(true);
 
-const newUser = ref({
+const newUser = ref<{ name: string; email: string; password: string; role: UserRole }>({
   name: '',
   email: '',
   password: '',
   role: 'CUSTOMER'
 });
 const showModal = ref(false);
+
+const editingUser = ref<{ id: number; name: string; email: string; role: UserRole } | null>(null);
+const showEditModal = ref(false);
+
+const isProtectedUser = (user: User) =>
+  user.id === authStore.user?.id || PROTECTED_DEMO_EMAILS.includes(user.email);
 
 const fetchUsers = async () => {
   try {
@@ -35,10 +44,39 @@ const createUser = async () => {
   }
 };
 
-const deleteUser = async (id: number) => {
+const openEditModal = (user: User) => {
+  editingUser.value = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+  showEditModal.value = true;
+};
+
+const updateUser = async () => {
+  if (!editingUser.value) return;
+  try {
+    await api.put(`/admin/users/${editingUser.value.id}`, {
+      name: editingUser.value.name,
+      role: editingUser.value.role,
+    });
+    showEditModal.value = false;
+    editingUser.value = null;
+    await fetchUsers();
+  } catch (error: any) {
+    alert(error.response?.data?.error || "Lỗi cập nhật tài khoản");
+  }
+};
+
+const deleteUser = async (user: User) => {
+  if (isProtectedUser(user)) {
+    alert("Tài khoản demo / đang đăng nhập được bảo vệ. Hãy tạo tài khoản mới để kiểm thử xóa.");
+    return;
+  }
   if (!confirm("Bạn có chắc chắn muốn xóa tài khoản này?")) return;
   try {
-    await api.delete(`/admin/users/${id}`);
+    await api.delete(`/admin/users/${user.id}`);
     await fetchUsers();
   } catch (error: any) {
     alert(error.response?.data?.error || "Lỗi xóa tài khoản");
@@ -78,9 +116,19 @@ onMounted(fetchUsers);
               {{ user.role }}
             </span>
           </td>
-          <td>{{ new Date(user.createdAt).toLocaleDateString('vi-VN') }}</td>
+          <td>{{ formatDate(user.createdAt || user.created_at) }}</td>
           <td>
-            <button @click="deleteUser(user.id)" class="btn-delete">Xóa</button>
+            <div class="action-buttons">
+              <button @click="openEditModal(user)" class="btn-edit">Sửa</button>
+              <button
+                @click="deleteUser(user)"
+                class="btn-delete"
+                :disabled="isProtectedUser(user)"
+                :title="isProtectedUser(user) ? 'Tài khoản demo được bảo vệ' : 'Xóa tài khoản'"
+              >
+                {{ isProtectedUser(user) ? 'Bảo vệ' : 'Xóa' }}
+              </button>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -114,6 +162,35 @@ onMounted(fetchUsers);
           <div class="modal-actions">
             <button type="button" @click="showModal = false" class="btn-cancel">Hủy</button>
             <button type="submit" class="btn-save">Tạo mới</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Chỉnh Sửa Tài Khoản -->
+    <div v-if="showEditModal && editingUser" class="modal-overlay" @click.self="showEditModal = false">
+      <div class="modal">
+        <h3>Chỉnh Sửa Tài Khoản</h3>
+        <form @submit.prevent="updateUser" class="modal-form">
+          <div class="form-group">
+            <label>Email</label>
+            <input :value="editingUser.email" type="email" disabled />
+          </div>
+          <div class="form-group">
+            <label>Tên</label>
+            <input v-model="editingUser.name" type="text" required />
+          </div>
+          <div class="form-group">
+            <label>Phân quyền</label>
+            <select v-model="editingUser.role" :disabled="PROTECTED_DEMO_EMAILS.includes(editingUser.email)">
+              <option value="CUSTOMER">👤 Khách hàng (CUSTOMER)</option>
+              <option value="STAFF">🛠️ Nhân viên (STAFF)</option>
+              <option value="ADMIN">👑 Quản trị viên (ADMIN)</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" @click="showEditModal = false" class="btn-cancel">Hủy</button>
+            <button type="submit" class="btn-save">Lưu thay đổi</button>
           </div>
         </form>
       </div>
@@ -192,6 +269,20 @@ onMounted(fetchUsers);
   color: #3b82f6;
 }
 
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-edit {
+  background: rgba(59, 130, 246, 0.12);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
 .btn-delete {
   background: rgba(239, 68, 68, 0.1);
   color: #ef4444;
@@ -199,6 +290,11 @@ onMounted(fetchUsers);
   padding: 0.25rem 0.75rem;
   border-radius: 6px;
   cursor: pointer;
+}
+
+.btn-delete:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .modal-overlay {

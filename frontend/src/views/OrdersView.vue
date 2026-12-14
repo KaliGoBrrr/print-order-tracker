@@ -2,9 +2,10 @@
 import { ref, onMounted } from "vue";
 import { useAuthStore } from "../stores/authStore";
 import api from "../services/api";
+import { formatDate, getOrderImage, type Order } from "../types";
 
 const authStore = useAuthStore();
-const orders = ref<any[]>([]);
+const orders = ref<Order[]>([]);
 const isLoading = ref(true);
 const errorMessage = ref("");
 const showModal = ref(false);
@@ -122,7 +123,9 @@ const getStatusBadge = (status: string) => {
   switch (status) {
     case "PENDING": return { text: "🕒 Chờ xử lý", class: "badge-pending" };
     case "PRINTING": return { text: "🖨️ Đang in ấn", class: "badge-printing" };
-    case "DONE": return { text: "✅ Hoàn thành", class: "badge-done" };
+    case "COMPLETED":
+    case "DONE":
+      return { text: "✅ Hoàn thành", class: "badge-done" };
     default: return { text: status, class: "" };
   }
 };
@@ -170,15 +173,15 @@ onMounted(() => {
             <td><strong>#{{ order.id }}</strong></td>
             <td>
               <div style="display: flex; align-items: center; gap: 12px;">
-                <a v-if="order.imageUrl || order.image_url" :href="order.imageUrl || order.image_url" target="_blank" title="Xem thiết kế">
-                  <img :src="order.imageUrl || order.image_url" style="width: 48px; height: 48px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1);" />
+                <a v-if="getOrderImage(order)" :href="getOrderImage(order)" target="_blank" title="Xem thiết kế">
+                  <img :src="getOrderImage(order)" style="width: 48px; height: 48px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1);" />
                 </a>
                 <span>{{ order.title }}</span>
               </div>
             </td>
             <td>{{ order.quantity }} cái</td>
-            <td v-if="authStore.isStaff">{{ order.user?.name || `ID #${order.userId}` }}</td>
-            <td>{{ new Date(order.createdAt).toLocaleDateString("vi-VN") }}</td>
+            <td v-if="authStore.isStaff">{{ order.user?.name || `ID #${order.userId ?? order.user_id ?? "?"}` }}</td>
+            <td>{{ formatDate(order.createdAt || order.created_at) }}</td>
             <td>
               <span :class="['status-badge', getStatusBadge(order.status).class]">
                 {{ getStatusBadge(order.status).text }}
@@ -188,13 +191,13 @@ onMounted(() => {
               <div style="display: flex; gap: 8px; align-items: center;">
                 <select 
                   v-if="authStore.isStaff"
-                  :value="order.status" 
+                  :value="order.status === 'DONE' ? 'COMPLETED' : order.status" 
                   @change="(e) => handleStatusChange(order.id, (e.target as HTMLSelectElement).value)"
                   class="status-select"
                 >
                   <option value="PENDING">🕒 Chờ xử lý</option>
                   <option value="PRINTING">🖨️ Đang in ấn</option>
-                  <option value="DONE">✅ Hoàn thành</option>
+                  <option value="COMPLETED">✅ Hoàn thành</option>
                 </select>
                 <button 
                   v-if="authStore.isStaff || order.status === 'PENDING'" 

@@ -34,6 +34,6 @@ class ApplicationController < ActionController::API
   private
 
   def jwt_secret
-    ENV["JWT_SECRET"] || "super_secret_jwt_key_for_raksul_project"
+    ENV["JWT_SECRET"] || "dev_fallback_jwt_secret"
   end
 end

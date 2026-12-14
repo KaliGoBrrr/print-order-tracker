@@ -1,5 +1,7 @@
 module Admin
   class UsersController < ApplicationController
+    PROTECTED_DEMO_EMAILS = %w[admin@admin.com staff1@test.com khach1@test.com].freeze
+
     before_action :authenticate_user!
     before_action :authorize_admin!
     before_action :set_user, only: [:update, :destroy]
@@ -22,6 +24,11 @@ module Admin
     end
 
     def update
+      if PROTECTED_DEMO_EMAILS.include?(@user.email) && params[:role].present? && params[:role] != @user.role
+        render json: { error: "Không thể đổi quyền tài khoản demo. Hãy tạo tài khoản mới để kiểm thử." }, status: :forbidden
+        return
+      end
+
       if @user.update(update_params)
         render json: { message: "Cập nhật thành công", user: @user.as_json(only: [:id, :email, :name, :role, :created_at]) }
       else
@@ -30,6 +37,16 @@ module Admin
     end
 
     def destroy
+      if @user.id == current_user.id
+        render json: { error: "Không thể tự xóa tài khoản đang đăng nhập" }, status: :bad_request
+        return
+      end
+
+      if PROTECTED_DEMO_EMAILS.include?(@user.email)
+        render json: { error: "Tài khoản demo được bảo vệ khỏi thao tác xóa. Hãy tạo tài khoản mới để kiểm thử." }, status: :forbidden
+        return
+      end
+
       if @user.destroy
         render json: { message: "Đã xóa tài khoản" }
       else

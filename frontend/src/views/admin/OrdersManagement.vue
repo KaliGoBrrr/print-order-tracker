@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import api from '../../services/api';
+import { formatDate, getOrderImage, type Order } from '../../types';
 
-const orders = ref<any[]>([]);
+const orders = ref<Order[]>([]);
 const loading = ref(true);
 
 const fetchOrders = async () => {
@@ -69,19 +70,19 @@ onMounted(fetchOrders);
           </td>
           <td>
             <div class="product-info">
-              <a v-if="order.imageUrl || order.image_url" :href="order.imageUrl || order.image_url" target="_blank" title="Xem thiết kế">
-                <img :src="order.imageUrl || order.image_url" class="thumbnail" />
+              <a v-if="getOrderImage(order)" :href="getOrderImage(order)" target="_blank" title="Xem thiết kế">
+                <img :src="getOrderImage(order)" class="thumbnail" />
               </a>
               <span>{{ order.title }}</span>
             </div>
           </td>
           <td>{{ order.quantity }}</td>
           <td>
-            <span :class="['status-badge', order.status.toLowerCase()]">
-              {{ order.status }}
+            <span :class="['status-badge', order.status === 'DONE' ? 'completed' : order.status.toLowerCase()]">
+              {{ order.status === 'DONE' ? 'COMPLETED' : order.status }}
             </span>
           </td>
-          <td>{{ new Date(order.createdAt).toLocaleDateString('vi-VN') }}</td>
+          <td>{{ formatDate(order.createdAt || order.created_at) }}</td>
           <td>
             <div class="actions">
               <button 
