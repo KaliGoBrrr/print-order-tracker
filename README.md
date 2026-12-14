@@ -1,180 +1,59 @@
 # Print Order Tracker
 
-A full-stack web application for managing and tracking print orders, built with a **Vue 3 + TypeScript** frontend and a **Dual Backend architecture** (**Node.js/Express + Prisma ORM** and **Ruby on Rails + ActiveRecord ORM**) connected to a shared **PostgreSQL (Supabase)** database.
+[![Live Demo - Node.js](https://img.shields.io/badge/Live%20Demo-Node.js%20Backend-22c55e?style=for-the-badge)](https://print-order-tracker-eta.vercel.app/)
+[![Live Demo - Ruby on Rails](https://img.shields.io/badge/Live%20Demo-Ruby%20on%20Rails%20Backend-f43f5e?style=for-the-badge)](https://print-order-tracker-g63q.vercel.app/)
 
 ---
 
-## Architecture Overview
+## Live Demo Links / Link Trải Nghiệm
 
-```
-                    ┌─────────────────────────────────────────┐
-                    │       Frontend (Vue 3 + TypeScript)     │
-                    │     Pinia • Vue Router • Axios • Vite   │
-                    │              Hosted on Vercel           │
-                    └────────────────────┬────────────────────┘
-                                         │ RESTful API + JWT
-                    ┌────────────────────┴────────────────────┐
-                    ▼                                         ▼
-┌─────────────────────────────────────┐   ┌─────────────────────────────────────┐
-│        Backend 1: Node.js           │   │     Backend 2: Ruby on Rails        │
-│   Express 5 • TypeScript • Prisma   │   │      Rails 8 • ActiveRecord         │
-│          Hosted on Render           │   │          Hosted on Render           │
-└──────────────────┬──────────────────┘   └──────────────────┬──────────────────┘
-                   └────────────────────┬────────────────────┘
-                                        ▼
-                    ┌─────────────────────────────────────────┐
-                    │      Shared PostgreSQL (Supabase)       │
-                    │         Tables: users, orders           │
-                    └─────────────────────────────────────────┘
-
-        Image Assets (Order Designs) ──► Cloudinary
-```
-
-### Why Dual Backends?
-Both backends expose the **exact same RESTful API contract** and share the **same PostgreSQL schema**. Switching between the Node.js and Ruby on Rails backend only requires changing `VITE_API_URL` on the frontend. The UI automatically calls `GET /api/health` on load and displays a badge showing which backend is currently serving requests.
-
----
-
-## Tech Stack
-
-- **Frontend:** Vue 3 (`<script setup>`), TypeScript, Pinia, Vue Router (Hash History), Axios, Vite
-- **Backend (Node.js):** Node.js, Express 5, TypeScript, Prisma ORM, `bcrypt`, `jsonwebtoken`
-- **Backend (Ruby on Rails):** Ruby on Rails 8 (API mode), ActiveRecord ORM, `bcrypt` (`has_secure_password`), `jwt`, `rack-cors`, Puma
-- **Database:** PostgreSQL hosted on Supabase
-- **Media Storage:** Cloudinary (for order design images)
-- **Deployment:** Vercel (Frontend), Render (Backends), Supabase (Database)
-
----
-
-## Project Structure
-
-```text
-print-order-tracker/
-├── frontend/          # Vue 3 + TypeScript SPA
-│   ├── src/
-│   │   ├── router/    # Vue Router (Hash History + Auth/Admin guards)
-│   │   ├── services/  # Axios client with JWT interceptor
-│   │   ├── stores/    # Pinia auth store
-│   │   └── views/     # LoginView, OrdersView, AdminDashboard, UsersManagement, OrdersManagement
-├── backend/           # Node.js + Express + Prisma ORM backend
-│   ├── prisma/        # schema.prisma (mapped to shared PostgreSQL tables)
-│   └── src/           # Express entry point, routes, controllers, JWT middleware
-└── backend-ror/       # Ruby on Rails 8 + ActiveRecord backend
-    ├── app/           # Models & API controllers
-    ├── config/        # routes.rb, CORS, database config
-    └── db/            # Migrations & seeds
-```
-
----
-
-## Features & Roles
-
-- **Authentication:** Register & Login with JWT (`Authorization: Bearer <token>`), password hashing via `bcrypt`.
-- **Roles:**
-  - `CUSTOMER`: Create print orders (with design image upload via Cloudinary), view own orders, cancel `PENDING` orders.
-  - `STAFF`: View orders, update order status (`PENDING` → `PRINTING` → `COMPLETED`), delete orders.
-  - `ADMIN`: Full access to Admin Panel (`/admin/users`, `/admin/orders`) to manage users and all orders.
-- **Live Backend Indicator:** Navbar / Login badge displays active backend (`BE: Node.js (Express + Prisma)` or `BE: Ruby on Rails (ActiveRecord)`).
-
----
-
-## API Endpoints
-
-Both backends implement the same endpoints under `/api`:
-
-| Method | Endpoint | Description |
+| Version / Phiên bản | Tech Stack | Live URL |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Health check + active backend identifier (`nodejs` / `ror`) |
-| `POST` | `/api/auth/register` | Register a new account |
-| `POST` | `/api/auth/login` | Login and receive JWT token |
-| `GET` | `/api/orders` | List orders (scoped by role) |
-| `POST` | `/api/orders` | Create a new print order |
-| `PATCH` | `/api/orders/:id/status` | Update order status (`STAFF` / `ADMIN`) |
-| `DELETE` | `/api/orders/:id` | Cancel (`CUSTOMER` if pending) or delete (`STAFF` / `ADMIN`) |
-| `GET/POST/PATCH/DELETE` | `/api/admin/users` | Admin user management |
-| `GET/PATCH` | `/api/admin/orders` | Admin order management |
+| **Backend 1: Node.js** | Vue 3 + TypeScript · Express + Prisma | https://print-order-tracker-eta.vercel.app/ |
+| **Backend 2: Ruby on Rails** | Vue 3 + TypeScript · Rails 8 + ActiveRecord | https://print-order-tracker-g63q.vercel.app/ |
+
+> **Note / Lưu ý:**
+> - Both versions share the **exact same PostgreSQL database (Supabase)** — any order or account created on one link will immediately appear on the other. *(Cả 2 bản dùng chung 1 database PostgreSQL trên Supabase, dữ liệu đồng bộ trực tiếp giữa 2 link.)*
+> - Backends are hosted on Render Free Tier, so the first request may take **30–50 seconds** to wake up. *(Backend chạy trên Render miễn phí nên lần truy cập đầu có thể mất 30–50 giây để khởi động.)*
 
 ---
 
-## Local Development Setup
+## Demo Accounts / Tài Khoản Dùng Thử
 
-### Prerequisites
-- Node.js (v20+)
-- Ruby & Bundler (for the Rails backend)
-- A PostgreSQL database URL (local PostgreSQL or Supabase)
-
-### 1. Run Frontend (`frontend/`)
-
-```bash
-cd frontend
-npm install
-```
-
-Create `frontend/.env` (optional — defaults to `http://localhost:5000/api`):
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Start the dev server:
-```bash
-npm run dev
-```
-
-### 2. Run Node.js Backend (`backend/`)
-
-```bash
-cd backend
-npm install
-```
-
-Create `backend/.env`:
-```env
-PORT=5000
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
-JWT_SECRET="your_jwt_secret"
-```
-
-Generate Prisma client and start server:
-```bash
-npx prisma generate
-npm run dev
-```
-
-Build for production:
-```bash
-npm run build
-npm start
-```
-
-### 3. Run Ruby on Rails Backend (`backend-ror/`)
-
-```bash
-cd backend-ror
-bundle install
-```
-
-Create `backend-ror/.env`:
-```env
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
-JWT_SECRET="your_jwt_secret"
-```
-
-Run migrations (if setting up a fresh DB) and start server:
-```bash
-rails db:migrate
-rails server -p 3000
-```
-
-> To connect the frontend to the Rails backend locally, set `VITE_API_URL=http://localhost:3000/api` in `frontend/.env`.
-
----
-
-## Deployment
-
-| Component | Platform | Configuration Notes |
+| Role / Vai trò | Email | Password / Mật khẩu |
 | :--- | :--- | :--- |
-| **Frontend** | Vercel | Root Directory: `frontend`. Build command: `npm run build`. Output: `dist`. Set `VITE_API_URL` to your Render backend URL (`/api`). Uses Vue Router Hash History to prevent 404 on refresh. |
-| **Node.js Backend** | Render | Root Directory: `backend`. Build: `npm install && npx prisma generate && npm run build`. Start: `npm start`. Set `DATABASE_URL` and `JWT_SECRET`. |
-| **Rails Backend** | Render | Root Directory: `backend-ror`. Build: `bundle install`. Start: `bundle exec puma -C config/puma.rb`. Set `DATABASE_URL`, `JWT_SECRET`, and `RAILS_MASTER_KEY`. |
-| **Database** | Supabase | Hosted PostgreSQL shared by both backends via `DATABASE_URL`. |
-| **Images** | Cloudinary | Stores uploaded print design images. |
+| **Admin** | `admin@admin.com` | `123456` |
+| **Staff** | `staff1@test.com` | `123456` |
+| **Customer** | `khach1@test.com` | `123456` |
+
+*(Or register a new `CUSTOMER` account directly on the Login page / Hoặc tự đăng ký tài khoản `CUSTOMER` mới ngay trên trang đăng nhập.)*
+
+---
+
+## English
+
+### About the Project
+**Print Order Tracker** is a full-stack web application for managing and tracking print orders. It uses a single **Vue 3 + TypeScript** frontend connected to **two interchangeable backends** (**Node.js/Express + Prisma** and **Ruby on Rails + ActiveRecord**) sharing one **PostgreSQL (Supabase)** database and **Cloudinary** for design image storage.
+
+### How to Use
+1. **Open either Live Demo link** above and check the **`BE:` badge** at the top bar to see which backend is currently serving requests (`Node.js` or `Ruby on Rails`).
+2. **Sign in** with one of the demo accounts (or register a new account):
+   - **Customer (`khach1@test.com`):** Create a new print order (with design image upload), track order status, or cancel `PENDING` orders.
+   - **Staff (`staff1@test.com`):** View all orders, update order status (`PENDING` → `PRINTING` → `COMPLETED`), or delete orders.
+   - **Admin (`admin@admin.com`):** Access the Admin Panel to manage all users (create/edit/delete/change roles) and all orders.
+3. **Test Dual-Backend Sync:** Create or update an order on the **Node.js** link, then open the **Ruby on Rails** link and log in — the same data will appear immediately.
+
+---
+
+## Tiếng Việt
+
+### Giới Thiệu Dự Án
+**Print Order Tracker** là ứng dụng web full-stack hỗ trợ đặt và theo dõi tiến độ đơn hàng in ấn. Dự án sử dụng chung một giao diện **Vue 3 + TypeScript** kết nối với **2 backend độc lập** (**Node.js/Express + Prisma** và **Ruby on Rails + ActiveRecord**), dùng chung 1 cơ sở dữ liệu **PostgreSQL (Supabase)** và lưu ảnh thiết kế trên **Cloudinary**.
+
+### Hướng Dẫn Sử Dụng
+1. **Mở một trong 2 đường link Live Demo** ở trên và xem nhãn **`BE:`** trên thanh điều hướng để biết đang chạy backend nào (`Node.js` hoặc `Ruby on Rails`).
+2. **Đăng nhập** bằng các tài khoản dùng thử (hoặc tự đăng ký tài khoản mới):
+   - **Customer (`khach1@test.com`):** Tạo đơn in mới (kèm tải ảnh thiết kế), theo dõi trạng thái đơn hoặc hủy đơn khi còn ở trạng thái `PENDING`.
+   - **Staff (`staff1@test.com`):** Xem danh sách đơn hàng, cập nhật trạng thái xử lý (`PENDING` → `PRINTING` → `COMPLETED`) hoặc xóa đơn.
+   - **Admin (`admin@admin.com`):** Truy cập trang Quản trị để quản lý toàn bộ người dùng (thêm/sửa/xóa/phân quyền) và toàn bộ đơn hàng.
+3. **Kiểm tra đồng bộ 2 Backend:** Tạo hoặc cập nhật đơn hàng ở link **Node.js**, sau đó mở link **Ruby on Rails** đăng nhập lại sẽ thấy dữ liệu được đồng bộ ngay lập tức.
