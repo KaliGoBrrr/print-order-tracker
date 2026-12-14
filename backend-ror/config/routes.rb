@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   scope :api do
-    get "health", to: ->(env) { [200, { "Content-Type" => "application/json" }, [{ status: "OK", message: "Backend Ruby on Rails Print Tracker đang chạy!" }.to_json]] }
+    get "health", to: ->(env) { [200, { "Content-Type" => "application/json" }, [{ status: "OK", backend: "ror", label: "Ruby on Rails (ActiveRecord)", message: "Backend Ruby on Rails Print Tracker đang chạy!" }.to_json]] }
 
     post "auth/register", to: "auth#register"
     post "auth/login", to: "auth#login"

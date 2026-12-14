@@ -22,7 +22,12 @@ app.use("/api/admin", authenticate, adminRoutes);
 
 // API kiểm tra Server hoạt động
 app.get("/api/health", (req: Request, res: Response) => {
-  res.json({ status: "OK", message: "Backend Print Order Tracker đang chạy!" });
+  res.json({
+    status: "OK",
+    backend: "nodejs",
+    label: "Node.js (Express + Prisma)",
+    message: "Backend Node.js Print Order Tracker đang chạy!",
+  });
 });
 
 // API kiểm tra kết nối Database
